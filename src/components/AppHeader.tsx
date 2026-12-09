@@ -4,7 +4,14 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
-import { ClipboardList, Home, ListChecks, ScrollText, Shield } from 'lucide-react'
+import {
+  ClipboardList,
+  Home,
+  ListChecks,
+  ScrollText,
+  Shield,
+  Users,
+} from 'lucide-react'
 import { createClient } from '@/supabase/client'
 import { GUILD } from '@/lib/config'
 import Logo from './Logo'
@@ -50,6 +57,10 @@ export default function AppHeader() {
   const name = rawName.split('#')[0]
   const avatar: string | undefined = user?.user_metadata?.avatar_url
 
+  const links = isAdmin
+    ? [...NAV, { href: '/profiles', label: 'Profiles', icon: Users }]
+    : NAV
+
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[#060b1a]/80 backdrop-blur-md">
@@ -71,7 +82,7 @@ export default function AppHeader() {
             <>
               {/* Nav */}
               <nav className="order-3 -mx-1 flex w-full items-center gap-1 overflow-x-auto md:order-none md:mx-0 md:w-auto md:flex-1">
-                {NAV.map(({ href, label, icon: Icon }) => (
+                {links.map(({ href, label, icon: Icon }) => (
                   <Link
                     key={href}
                     href={href}
