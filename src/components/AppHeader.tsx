@@ -58,7 +58,7 @@ export default function AppHeader() {
           <Link href="/" className="flex items-center gap-3">
             <Logo className="h-9 w-9 text-white" />
             <div className="leading-none">
-              <div className="font-display text-lg font-semibold tracking-[0.14em] text-white uppercase">
+              <div className="font-display text-lg font-semibold tracking-[0.12em] text-white uppercase">
                 {GUILD.name}
               </div>
               <div className="mt-1 text-[0.62rem] tracking-[0.22em] text-[var(--muted)] uppercase">

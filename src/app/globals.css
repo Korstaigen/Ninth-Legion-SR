@@ -21,7 +21,7 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-cinzel), 'Times New Roman', serif;
+  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --color-legion-muted: var(--muted);
   --color-legion-accent: var(--accent);
 }
@@ -35,7 +35,7 @@ body {
   min-height: 100vh;
   color: var(--text);
   background:
-    radial-gradient(1100px 520px at 50% -8%, rgba(60, 100, 220, 0.22), transparent 70%),
+    radial-gradient(1100px 520px at 50% -8%, rgba(40, 80, 210, 0.26), transparent 70%),
     radial-gradient(800px 500px at 100% 100%, rgba(40, 70, 170, 0.12), transparent 70%),
     var(--bg);
   background-attachment: fixed;
@@ -48,8 +48,8 @@ body {
 /* ---------- Typography helpers ---------- */
 
 .font-display {
-  font-family: var(--font-cinzel), 'Times New Roman', serif;
-  letter-spacing: 0.04em;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 .eyebrow {

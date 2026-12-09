@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Cinzel, Geist } from 'next/font/google'
+import { Geist } from 'next/font/google'
 import NextTopLoader from 'nextjs-toploader'
 import { Analytics } from '@vercel/analytics/react'
 import './globals.css'
@@ -23,13 +23,6 @@ const geistSans = Geist({
   subsets: ['latin'],
 })
 
-const cinzel = Cinzel({
-  variable: '--font-cinzel',
-  display: 'swap',
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-})
-
 export default function RootLayout({
   children,
 }: {
@@ -38,7 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${geistSans.variable} ${cinzel.variable} font-sans antialiased`}
+        className={`${geistSans.variable} font-sans antialiased`}
       >
         <NextTopLoader showSpinner={false} height={2} color="#9db8ff" />
 
