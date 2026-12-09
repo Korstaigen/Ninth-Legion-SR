@@ -58,14 +58,11 @@ export const PRIORITIES: Priority[] = ['Low', 'Medium', 'High', 'HR']
 
 /** Shown on the loot rules popup (first visit + "Loot System" button). */
 export const LOOT_RULES: string[] = [
-  'This only applies to Maximum Effort raids. All other raids remain unchanged.',
-  'SR+ has been removed. The system encouraged stacking and blocked progression.',
-  'Players may SR two items. Some items are hard-reserved.',
-  'Master loot is only used on Kruul and Mephistroth.',
-  'Group loot is standard to improve raid speed.',
-  'SR item: NEED. MS item: GREED. OS: PASS.',
-  'Priority lists determine eligibility.',
-  'Decisions are made for raid benefit.',
+  'Week One:• MS > OS (Main Spec over Off Spec): Players rolling for gear that fits their active Main Spec get priority over players rolling for an Off Spec. Among players with the same spec priority, the highest /roll wins.',
+  '+1: Everyone starts the run at +0. Once you win an item, you gain +1. Players with fewer items won (lower + count) get priority over players who already have a +1.',
+  'Off-Spec Raiders: If asked to raid off-spec, declare your main spec before the raid.',
+  'Role Upgrades: Leave healing upgrades to healers and DPS upgrades to DPS, even if an item has both stats. If there’s a dispute, a raid officer will call it. Be happy for whoever wins—we’re all one team!',
+  
 ]
 
 export const LOOT_RULES_GOAL = 'The goal is performance and consistency.'
