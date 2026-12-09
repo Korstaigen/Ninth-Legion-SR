@@ -12,7 +12,7 @@ export default function LoginPage() {
     supabase.auth.signInWithOAuth({
       provider: 'discord',
       options: {
-        redirectTo: 'https://thirtyseven-s-project1.vercel.app/auth/callback',
+        redirectTo: 'https://ninth-legion-sr.vercel.app/auth/callback',
       },
     })
   }, [])
