@@ -7,7 +7,7 @@
 export const GUILD = {
   name: 'Ninth Legion',
   tagline: 'Loot Priorities & Hard Reserves',
-  credit: 'Built by Thirtyseven',
+  credit: 'Built by Tessia Frostfire',
 }
 
 /** Raids offered in the submit form. Edit to match what exists on WoW Forever. */
