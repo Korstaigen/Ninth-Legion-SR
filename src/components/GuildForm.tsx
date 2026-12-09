@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Plus, X } from 'lucide-react'
 import { createClient } from '@/supabase/client'
 import { CLASSES, RAIDS, SLOTS } from '@/lib/config'
+import ItemSearchInput from './ItemSearchInput'
 
 /* ---------------- TYPES ---------------- */
 
@@ -319,16 +320,11 @@ export default function GuildForm() {
                     className="space-y-2 border-l-2 border-[var(--line-strong)] pl-3"
                   >
                     <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_170px_140px_auto]">
-                      <input
+                      <ItemSearchInput
                         value={row.item}
-                        onChange={e =>
-                          patchItem(raidIndex, itemIndex, {
-                            item: e.target.value,
-                          })
+                        onChange={v =>
+                          patchItem(raidIndex, itemIndex, { item: v })
                         }
-                        placeholder="Item name"
-                        aria-label="Item"
-                        className="field"
                       />
 
                       <select
@@ -426,7 +422,7 @@ export default function GuildForm() {
           disabled={loading}
           className="btn btn-primary w-full py-3 text-[0.95rem]"
         >
-          {loading ? 'Submitting\u2026' : 'Submit priorities'}
+          {loading ? 'Submitting…' : 'Submit priorities'}
         </button>
       </form>
     </section>
