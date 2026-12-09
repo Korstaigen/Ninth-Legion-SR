@@ -1,0 +1,379 @@
+@import 'tailwindcss';
+
+:root {
+  --bg: #060b1a;
+  --bg-2: #0a1226;
+  --panel: #0d1730;
+  --panel-2: #121f3f;
+  --line: rgba(166, 190, 255, 0.13);
+  --line-strong: rgba(166, 190, 255, 0.26);
+  --text: #e9eefb;
+  --muted: #8d9bbf;
+  --faint: #5d6b91;
+  --accent: #9db8ff;
+  --accent-strong: #c7d6ff;
+
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --lock: #b794f6;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cinzel), 'Times New Roman', serif;
+  --color-legion-muted: var(--muted);
+  --color-legion-accent: var(--accent);
+}
+
+html {
+  color-scheme: dark;
+  background: var(--bg);
+}
+
+body {
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(1100px 520px at 50% -8%, rgba(60, 100, 220, 0.22), transparent 70%),
+    radial-gradient(800px 500px at 100% 100%, rgba(40, 70, 170, 0.12), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(157, 184, 255, 0.3);
+}
+
+/* ---------- Typography helpers ---------- */
+
+.font-display {
+  font-family: var(--font-cinzel), 'Times New Roman', serif;
+  letter-spacing: 0.04em;
+}
+
+.eyebrow {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- Surfaces ---------- */
+
+.surface {
+  background: linear-gradient(180deg, rgba(18, 31, 63, 0.7), rgba(10, 18, 38, 0.78));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+}
+
+.inset {
+  background: rgba(5, 10, 24, 0.5);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+/* ---------- Form controls ---------- */
+
+.field {
+  width: 100%;
+  background: rgba(5, 10, 24, 0.6);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+}
+
+.field::placeholder {
+  color: var(--faint);
+}
+
+.field:hover:not(:disabled) {
+  border-color: var(--line-strong);
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(157, 184, 255, 0.16);
+}
+
+.field:disabled {
+  opacity: 0.6;
+}
+
+textarea.field {
+  resize: vertical;
+  min-height: 2.75rem;
+}
+
+select.field {
+  appearance: none;
+  padding-right: 2.1rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238d9bbf' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+}
+
+select.field option {
+  background: #0a1226;
+  color: var(--text);
+}
+
+.field-sm {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+
+select.field-sm {
+  padding-right: 1.9rem;
+}
+
+.check {
+  appearance: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: rgba(5, 10, 24, 0.6);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.check:checked {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.check:checked::after {
+  content: '';
+  width: 0.28rem;
+  height: 0.55rem;
+  border: solid #0a1226;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.check:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 10px;
+  padding: 0.55rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.1s,
+    box-shadow 0.15s;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  color: #0a1226;
+  background: linear-gradient(180deg, #ffffff, #cdd9f5);
+  box-shadow: 0 8px 24px -10px rgba(157, 184, 255, 0.55);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffffff, #dfe8ff);
+  box-shadow: 0 10px 28px -8px rgba(157, 184, 255, 0.75);
+}
+
+.btn-ghost {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--line);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--line-strong);
+}
+
+.btn-sm {
+  padding: 0.32rem 0.65rem;
+  font-size: 0.74rem;
+  border-radius: 8px;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.btn-link:hover {
+  color: var(--accent-strong);
+}
+
+/* tinted action buttons (approve / reject / lock / delete) */
+.btn-tint {
+  --c: var(--accent);
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  border-color: color-mix(in srgb, var(--c) 32%, transparent);
+}
+
+.btn-tint:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+  border-color: color-mix(in srgb, var(--c) 55%, transparent);
+}
+
+.tint-ok {
+  --c: var(--ok);
+}
+.tint-warn {
+  --c: var(--warn);
+}
+.tint-bad {
+  --c: var(--bad);
+}
+.tint-lock {
+  --c: var(--lock);
+}
+
+/* ---------- Badges ---------- */
+
+.badge {
+  --c: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  padding: 0.18rem 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 32%, transparent);
+}
+
+/* ---------- Navigation ---------- */
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  border-radius: 9px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+
+.nav-link:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-link[data-active='true'] {
+  color: #fff;
+  background: rgba(157, 184, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(157, 184, 255, 0.22);
+}
+
+/* ---------- Misc ---------- */
+
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(157, 184, 255, 0.25) transparent;
+}
+
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(157, 184, 255, 0.22);
+  border-radius: 8px;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fade-up {
+  animation: fade-up 0.35s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up {
+    animation: none;
+  }
+}
