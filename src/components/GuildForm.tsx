@@ -13,6 +13,7 @@ type FormPriority = 'Low-OS' | 'Medium-MS' | 'High-SR' | 'HR'
 
 type ItemEntry = {
   item: string
+  itemId: number | null
   slot: string
   priority: FormPriority
   note: string
@@ -29,6 +30,7 @@ type Notice = { type: 'error' | 'success'; text: string } | null
 
 const emptyItem = (): ItemEntry => ({
   item: '',
+  itemId: null,
   slot: '',
   priority: 'Medium-MS',
   note: '',
@@ -193,6 +195,7 @@ export default function GuildForm() {
           class: playerClass,
           raid: raid.raid,
           item_name: name,
+          item_id: item.itemId,
           slot: item.slot,
 
           priority: normalizedPriority,
@@ -322,8 +325,11 @@ export default function GuildForm() {
                     <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_170px_140px_auto]">
                       <ItemSearchInput
                         value={row.item}
-                        onChange={v =>
-                          patchItem(raidIndex, itemIndex, { item: v })
+                        onChange={(v, id) =>
+                          patchItem(raidIndex, itemIndex, {
+                            item: v,
+                            itemId: id,
+                          })
                         }
                       />
 

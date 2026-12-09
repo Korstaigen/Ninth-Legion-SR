@@ -22,7 +22,7 @@ const QUALITY_COLORS = [
 
 type Props = {
   value: string
-  onChange: (value: string) => void
+  onChange: (value: string, id: number | null) => void
   placeholder?: string
 }
 
@@ -91,7 +91,7 @@ export default function ItemSearchInput({
 
   function pick(s: Suggestion) {
     skipNext.current = true
-    onChange(s.name)
+    onChange(s.name, s.id)
     setOpen(false)
     setResults([])
   }
@@ -117,7 +117,7 @@ export default function ItemSearchInput({
     <div ref={boxRef} className="relative">
       <input
         value={value}
-        onChange={e => onChange(e.target.value)}
+        onChange={e => onChange(e.target.value, null)}
         onFocus={() => results.length > 0 && setOpen(true)}
         onKeyDown={onKeyDown}
         placeholder={placeholder}

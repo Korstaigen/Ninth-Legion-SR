@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, Search, Undo2 } from 'lucide-react'
 import { createClient } from '@/supabase/client'
 import { type Priority } from '@/lib/config'
+import ItemLink from '@/components/ItemLink'
 
 /* ---------------- TYPES ---------------- */
 
@@ -15,6 +16,7 @@ type Row = {
   class: string
   raid: string
   item_name: string
+  item_id?: number | null
   slot: string
   priority: Priority
   status?: 'approved' | 'rejected' | 'pending' | null
@@ -32,7 +34,13 @@ type Player = {
   received: number
 }
 
-type Tab = 'players' | 'items'
+type ItemEntry = {
+  key: string
+  name: string
+  id: number | null
+  count: number
+  received: number
+}
 
 const PRIORITY_ORDER: Record<string, number> = { HR: 0, High: 1, Medium: 2, Low: 3 }
 
@@ -62,7 +70,6 @@ export default function ProfilesPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const [tab, setTab] = useState<Tab>('players')
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<string | null>(null)
   const [showRejected, setShowRejected] = useState(false)
@@ -115,9 +122,7 @@ export default function ProfilesPage() {
         if (u) setSelected(u)
       } catch (err) {
         console.error(err)
-        setError(
-          err instanceof Error ? err.message : 'Failed to load data',
-        )
+        setError(err instanceof Error ? err.message : 'Failed to load data')
       }
       setLoading(false)
     }
@@ -137,6 +142,8 @@ export default function ProfilesPage() {
       }),
     [rows, showRejected, onlyOpen],
   )
+
+  const q = search.trim().toLowerCase()
 
   const players = useMemo<Player[]>(() => {
     const map = new Map<string, Player>()
@@ -163,17 +170,47 @@ export default function ProfilesPage() {
       if (r.received) p.received += 1
     }
 
-    const q = search.trim().toLowerCase()
+    // a player matches by name, character, or any item they reserved
+    const itemMatches = new Set(
+      q
+        ? rows
+            .filter(r => r.item_name.toLowerCase().includes(q))
+            .map(r => r.user_id)
+        : [],
+    )
 
     return [...map.values()]
       .filter(
         p =>
           !q ||
           p.name.toLowerCase().includes(q) ||
-          p.characters.some(c => c.toLowerCase().includes(q)),
+          p.characters.some(c => c.toLowerCase().includes(q)) ||
+          itemMatches.has(p.user_id),
       )
       .sort((a, b) => a.name.localeCompare(b.name))
-  }, [rows, search])
+  }, [rows, q])
+
+  /** Every item anyone has reserved, one entry per item. */
+  const items = useMemo<ItemEntry[]>(() => {
+    const map = new Map<string, ItemEntry>()
+
+    for (const r of visibleRows) {
+      const name = r.item_name.trim()
+      if (q && !name.toLowerCase().includes(q)) continue
+
+      const key = name.toLowerCase()
+      let it = map.get(key)
+      if (!it) {
+        it = { key, name, id: r.item_id ?? null, count: 0, received: 0 }
+        map.set(key, it)
+      }
+      if (!it.id && r.item_id) it.id = r.item_id
+      it.count += 1
+      if (r.received) it.received += 1
+    }
+
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name))
+  }, [visibleRows, q])
 
   const selectedPlayer = players.find(p => p.user_id === selected) || null
 
@@ -190,38 +227,6 @@ export default function ProfilesPage() {
         ),
     [visibleRows, selected],
   )
-
-  const itemGroups = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    const map = new Map<string, { name: string; rows: Row[] }>()
-
-    for (const r of visibleRows) {
-      if (
-        q &&
-        !r.item_name.toLowerCase().includes(q) &&
-        !r.character_name.toLowerCase().includes(q) &&
-        !cleanName(r.discord_name).toLowerCase().includes(q)
-      ) {
-        continue
-      }
-
-      const key = r.item_name.trim().toLowerCase()
-      const g = map.get(key) || { name: r.item_name.trim(), rows: [] }
-      g.rows.push(r)
-      map.set(key, g)
-    }
-
-    return [...map.values()]
-      .map(g => ({
-        ...g,
-        rows: g.rows.sort(
-          (a, b) =>
-            (PRIORITY_ORDER[a.priority] ?? 9) -
-            (PRIORITY_ORDER[b.priority] ?? 9),
-        ),
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name))
-  }, [visibleRows, search])
 
   /* ---------- actions ---------- */
 
@@ -248,14 +253,13 @@ export default function ProfilesPage() {
     }
   }
 
-  /* ---------- UI pieces ---------- */
-
   function ReceivedControl({ row }: { row: Row }) {
     return row.received ? (
       <div className="flex items-center gap-2">
         <span className="badge" style={{ ['--c' as string]: 'var(--ok)' }}>
           <Check size={12} /> Received
-          {row.received_at && ` · ${new Date(row.received_at).toLocaleDateString()}`}
+          {row.received_at &&
+            ` · ${new Date(row.received_at).toLocaleDateString()}`}
         </span>
         <button
           onClick={() => toggleReceived(row)}
@@ -310,8 +314,8 @@ export default function ProfilesPage() {
           Player Profiles
         </h1>
         <p className="muted mt-2 max-w-2xl text-sm">
-          Look up a player&apos;s reserves, or an item&apos;s reservers, and
-          mark what has been received.
+          Look up a player&apos;s reserves and mark what has been received.
+          Item names open their Wowhead page.
         </p>
       </div>
 
@@ -326,19 +330,6 @@ export default function ProfilesPage() {
 
       {/* Toolbar */}
       <div className="surface mb-6 flex flex-wrap items-center gap-3 p-4">
-        <div className="inline-flex rounded-lg bg-black/20 p-1">
-          {(['players', 'items'] as Tab[]).map(t => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className="nav-link"
-              data-active={tab === t}
-            >
-              {t === 'players' ? 'By player' : 'By item'}
-            </button>
-          ))}
-        </div>
-
         <div className="relative min-w-[14rem] flex-1">
           <Search
             size={15}
@@ -347,11 +338,7 @@ export default function ProfilesPage() {
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder={
-              tab === 'players'
-                ? 'Search player or character…'
-                : 'Search item, player or character…'
-            }
+            placeholder="Search player, character or item…"
             className="field field-sm !pl-9"
           />
         </div>
@@ -377,174 +364,146 @@ export default function ProfilesPage() {
         </label>
       </div>
 
-      {/* ---------------- BY PLAYER ---------------- */}
-      {tab === 'players' && (
-        <div className="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-          <aside className="surface p-3">
-            <div className="thin-scroll max-h-[70vh] space-y-1 overflow-y-auto pr-1">
-              {players.length === 0 && (
-                <div className="muted py-6 text-center text-sm">
-                  No players found
-                </div>
-              )}
+      <div className="grid items-start gap-6 lg:grid-cols-[260px_280px_minmax(0,1fr)]">
+        {/* ---------- ALL RESERVED ITEMS ---------- */}
+        <aside className="surface p-3">
+          <div className="mb-2 flex items-baseline justify-between px-2 pt-1">
+            <h2 className="font-display text-base font-semibold text-white">
+              Reserved items
+            </h2>
+            <span className="muted text-xs">{items.length}</span>
+          </div>
 
-              {players.map(p => (
-                <button
-                  key={p.user_id}
-                  onClick={() => setSelected(p.user_id)}
-                  className="nav-link w-full !justify-between"
-                  data-active={selected === p.user_id}
-                >
-                  <span className="min-w-0 text-left">
-                    <span className="block truncate font-semibold">
-                      {p.name}
-                    </span>
-                    <span className="block truncate text-[0.7rem] opacity-70">
-                      {p.characters.join(', ')}
-                    </span>
-                  </span>
-                  <span className="muted shrink-0 text-xs">
-                    {p.received}/{p.total}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </aside>
-
-          <section>
-            {!selectedPlayer ? (
-              <div className="surface muted p-10 text-center text-sm">
-                Select a player to see their reserves.
-              </div>
-            ) : (
-              <div className="surface p-5 sm:p-6">
-                <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                  <div>
-                    <h2 className="font-display text-xl font-semibold text-white">
-                      {selectedPlayer.name}
-                    </h2>
-                    <div className="muted text-sm">
-                      {selectedPlayer.characters.join(', ')}
-                    </div>
-                  </div>
-                  <span className="muted text-sm">
-                    {selectedPlayer.received} of {selectedPlayer.total} received
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  {playerRows.length === 0 && (
-                    <div className="muted py-6 text-center text-sm">
-                      Nothing to show with these filters.
-                    </div>
-                  )}
-
-                  {playerRows.map(r => (
-                    <div
-                      key={r.id}
-                      className="inset flex flex-wrap items-center justify-between gap-3 p-4"
-                    >
-                      <div className="min-w-0">
-                        <div
-                          className="font-semibold"
-                          style={{ color: 'var(--accent-strong)' }}
-                        >
-                          {r.item_name}
-                        </div>
-                        <div className="muted mt-0.5 text-xs">
-                          {r.character_name} · {r.class} · {r.raid} · {r.slot}
-                        </div>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          <span
-                            className="badge"
-                            style={{ ['--c' as string]: priorityColor(r.priority) }}
-                          >
-                            {r.priority}
-                          </span>
-                          <span
-                            className="badge"
-                            style={{ ['--c' as string]: statusColor(r.status) }}
-                          >
-                            {r.status || 'pending'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <ReceivedControl row={r} />
-                    </div>
-                  ))}
-                </div>
+          <div className="thin-scroll max-h-[70vh] space-y-0.5 overflow-y-auto pr-1">
+            {items.length === 0 && (
+              <div className="muted py-6 text-center text-sm">
+                No items found
               </div>
             )}
-          </section>
-        </div>
-      )}
 
-      {/* ---------------- BY ITEM ---------------- */}
-      {tab === 'items' && (
-        <div className="space-y-4">
-          {itemGroups.length === 0 && (
-            <div className="surface muted p-10 text-center text-sm">
-              No reserves match.
-            </div>
-          )}
-
-          {itemGroups.map(g => (
-            <section key={g.name} className="surface p-5">
-              <div className="mb-3 flex items-baseline justify-between gap-2">
-                <h2
-                  className="text-lg font-semibold"
-                  style={{ color: 'var(--accent-strong)' }}
+            {items.map(it => (
+              <div
+                key={it.key}
+                className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-white/5"
+              >
+                <ItemLink
+                  name={it.name}
+                  id={it.id}
+                  className="min-w-0 truncate !font-medium"
+                />
+                <span
+                  className="muted shrink-0 text-xs"
+                  title="Reserves / received"
                 >
-                  {g.name}
-                </h2>
-                <span className="muted text-xs">
-                  {g.rows.length} reserve{g.rows.length === 1 ? '' : 's'}
+                  {it.received}/{it.count}
+                </span>
+              </div>
+            ))}
+          </div>
+        </aside>
+
+        {/* ---------- PLAYERS ---------- */}
+        <aside className="surface p-3">
+          <div className="mb-2 flex items-baseline justify-between px-2 pt-1">
+            <h2 className="font-display text-base font-semibold text-white">
+              Players
+            </h2>
+            <span className="muted text-xs">{players.length}</span>
+          </div>
+
+          <div className="thin-scroll max-h-[70vh] space-y-1 overflow-y-auto pr-1">
+            {players.length === 0 && (
+              <div className="muted py-6 text-center text-sm">
+                No players found
+              </div>
+            )}
+
+            {players.map(p => (
+              <button
+                key={p.user_id}
+                onClick={() => setSelected(p.user_id)}
+                className="nav-link w-full !justify-between"
+                data-active={selected === p.user_id}
+              >
+                <span className="min-w-0 text-left">
+                  <span className="block truncate font-semibold">{p.name}</span>
+                  <span className="block truncate text-[0.7rem] opacity-70">
+                    {p.characters.join(', ')}
+                  </span>
+                </span>
+                <span className="muted shrink-0 text-xs">
+                  {p.received}/{p.total}
+                </span>
+              </button>
+            ))}
+          </div>
+        </aside>
+
+        {/* ---------- SELECTED PLAYER ---------- */}
+        <section>
+          {!selectedPlayer ? (
+            <div className="surface muted p-10 text-center text-sm">
+              Select a player to see their reserves.
+            </div>
+          ) : (
+            <div className="surface p-5 sm:p-6">
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-xl font-semibold text-white">
+                    {selectedPlayer.name}
+                  </h2>
+                  <div className="muted text-sm">
+                    {selectedPlayer.characters.join(', ')}
+                  </div>
+                </div>
+                <span className="muted text-sm">
+                  {selectedPlayer.received} of {selectedPlayer.total} received
                 </span>
               </div>
 
-              <div className="space-y-2">
-                {g.rows.map(r => (
+              <div className="space-y-3">
+                {playerRows.length === 0 && (
+                  <div className="muted py-6 text-center text-sm">
+                    Nothing to show with these filters.
+                  </div>
+                )}
+
+                {playerRows.map(r => (
                   <div
                     key={r.id}
-                    className="inset flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                    className="inset flex flex-wrap items-center justify-between gap-3 p-4"
                   >
-                    <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <button
-                        onClick={() => {
-                          setSelected(r.user_id)
-                          setSearch('')
-                          setTab('players')
-                        }}
-                        className="btn-link"
-                      >
-                        {cleanName(r.discord_name)}
-                      </button>
-                      <span className="muted text-xs">
-                        {r.character_name} · {r.class} · {r.raid}
-                      </span>
-                      <span
-                        className="badge"
-                        style={{ ['--c' as string]: priorityColor(r.priority) }}
-                      >
-                        {r.priority}
-                      </span>
-                      <span
-                        className="badge"
-                        style={{ ['--c' as string]: statusColor(r.status) }}
-                      >
-                        {r.status || 'pending'}
-                      </span>
+                    <div className="min-w-0">
+                      <ItemLink name={r.item_name} id={r.item_id} />
+                      <div className="muted mt-0.5 text-xs">
+                        {r.character_name} · {r.class} · {r.raid} · {r.slot}
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <span
+                          className="badge"
+                          style={{
+                            ['--c' as string]: priorityColor(r.priority),
+                          }}
+                        >
+                          {r.priority}
+                        </span>
+                        <span
+                          className="badge"
+                          style={{ ['--c' as string]: statusColor(r.status) }}
+                        >
+                          {r.status || 'pending'}
+                        </span>
+                      </div>
                     </div>
 
                     <ReceivedControl row={r} />
                   </div>
                 ))}
               </div>
-            </section>
-          ))}
-        </div>
-      )}
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   )
 }

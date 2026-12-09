@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/supabase/client'
+import ItemLink from '@/components/ItemLink'
 import { PRIORITIES, type Priority } from '@/lib/config'
 
 /* ---------------- TYPES ---------------- */
@@ -16,6 +17,7 @@ type LootRow = {
   class: string
   raid: string
   item_name: string
+  item_id?: number | null
   slot: string
   priority: Priority
 
@@ -398,9 +400,7 @@ export default function PrioPage() {
                     <div>
                       <div className="text-sm">
                         <span className="muted">Item</span>{' '}
-                        <span className="font-semibold" style={{ color: 'var(--accent-strong)' }}>
-                          {row.item_name}
-                        </span>
+                        <ItemLink name={row.item_name} id={row.item_id} />
                       </div>
                       <div className="muted mt-0.5 text-xs">Slot: {row.slot}</div>
                     </div>
