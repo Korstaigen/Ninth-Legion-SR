@@ -12,6 +12,8 @@ export const GUILD = {
 
 /** Raids offered in the submit form. Edit to match what exists on WoW Forever. */
 export const RAIDS = [
+  'Hyjal Summit',
+  'Barrow Deeps',
   'Molten Core',
   "Onyxia's Lair",
   'Blackwing Lair',
@@ -38,6 +40,7 @@ export const SLOTS = [
   'Main Hand',
   'Off Hand',
   'Ranged',
+  'Other',
 ]
 
 export const CLASSES = [
